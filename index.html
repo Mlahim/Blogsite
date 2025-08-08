@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Blog | Home</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1 class="logo">My Blog</h1>
+    <nav>
+    <a href="/">Home</a>
+<a href="/create">Create Post</a>
+
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>📚 Latest Blog Posts</h2>
+    <div id="posts-list">
+      <p>Loading posts...</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 My Blog. All rights reserved.</p>
+  </footer>
+
+  <script>
+    async function loadPosts() {
+      try {
+        const res = await fetch('/api/posts');
+        const posts = await res.json();
+
+        const list = document.getElementById('posts-list');
+        list.innerHTML = '';
+
+        if (posts.length === 0) {
+          list.innerHTML = '<p>No posts yet. Be the first to <a href="create.html">write one</a>!</p>';
+        }
+
+        posts.reverse().forEach(post => {
+          const postCard = document.createElement('div');
+          postCard.className = 'post-card';
+          postCard.innerHTML = `
+            <h3><a href="post.html?id=${post._id}">${post.title}</a></h3>
+            <p>${post.content.slice(0, 120)}...</p>
+            <div class="action-buttons">
+              <a href="post.html?id=${post._id}" class="btn">📖 Read More</a>
+              <a href="edit.html?id=${post._id}" class="btn edit">✏️ Edit</a>
+            </div>
+          `;
+          list.appendChild(postCard);
+        });
+
+      } catch (error) {
+        document.getElementById('posts-list').innerHTML =
+          '<p class="error">Failed to load posts. Please try again later.</p>';
+        console.error(error);
+      }
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>

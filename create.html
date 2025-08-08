@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create New Post</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav>
+  <a href="/">🏠 Home</a>
+  <a href="/create">📝 Create Post</a>
+   <a href="/" style="margin-right: 15px;">🏠 Back to Home</a>
+</nav>
+
+   
+    <h2>Create a New Blog Post 📝</h2>
+
+    <form id="createPostForm" class="form-card">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" required placeholder="Enter post title">
+
+      <label for="content">Content</label>
+      <textarea id="content" name="content" rows="6" required placeholder="Write your content here..."></textarea>
+
+      <button type="submit" class="btn">Create Post</button>
+    </form>
+
+    <p id="statusMsg" class="status-msg"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById('createPostForm');
+    const statusMsg = document.getElementById('statusMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, content })
+        });
+
+        if (res.ok) {
+          statusMsg.textContent = '✅ Post created successfully!';
+          form.reset();
+        } else {
+          const data = await res.json();
+          statusMsg.textContent = '❌ Failed to create post: ' + data.message;
+        }
+      } catch (err) {
+        statusMsg.textContent = '❌ Server error';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

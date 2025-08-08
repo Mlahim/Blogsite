@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Blog Post</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Edit Blog Post</h1>
+    <nav>
+     <a href="/edit/POST_ID">Edit</a>
+      <a href="/" style="margin-right: 15px;">🏠 Back to Home</a>
+
+    </nav>
+  </header>
+
+  <main>
+    <form id="edit-post-form">
+      <input type="text" id="title" placeholder="Post Title" required>
+      <textarea id="content" placeholder="Post Content" required></textarea>
+      <button type="submit">Update Post</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 My Blog</p>
+  </footer>
+
+  <script>
+    // Get post ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const postId = urlParams.get("id");
+
+    // Fetch existing post data to pre-fill the form
+    fetch(`/api/posts/${postId}`)
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("title").value = data.title;
+        document.getElementById("content").value = data.content;
+      });
+
+    // Handle form submission
+    document.getElementById("edit-post-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const updatedPost = {
+        title: document.getElementById("title").value,
+        content: document.getElementById("content").value
+      };
+
+      const res = await fetch(`/api/posts/update/${postId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedPost)
+      });
+
+      if (res.ok) {
+        alert("Post updated successfully!");
+        window.location.href = `post.html?id=${postId}`;
+      } else {
+        alert("Failed to update post.");
+      }
+    });
+  </script>
+</body>
+</html>
